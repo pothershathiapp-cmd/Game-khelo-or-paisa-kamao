@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aviator VIP India Pro</title>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <!-- FontAwesome & Canvas Confetti -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0114;
+            --primary-pink: #ff007f;
+            --accent-gold: #ffcc00;
+            --neon-yellow: #ffee00;
+            --neon-purple: #9d00ff;
+            --green: #00e676;
+            --red: #ff1744;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100vw;
+            max-width: 450px;
+            height: 100vh;
+            background: radial-gradient(circle at top, #360033 0%, #0b0114 100%);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 35px rgba(255, 0, 127, 0.5);
+            overflow: hidden;
+            padding-bottom: 56px;
+        }
+
+        /* Top 3D Running Offer Banner */
+        .top-3d-banner {
+            height: 24px;
+            background: linear-gradient(135deg, #ff007f 0%, #ffcc00 100%);
+            color: #000;
+            font-weight: 900;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            border-bottom: 2px solid var(--neon-yellow);
+            text-transform: uppercase;
+            z-index: 30;
+            flex-shrink: 0;
+        }
+
+        .banner-text {
+            display: inline-block;
+            animation: marquee 14s linear infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        /* Header */
+        .header {
+            height: 50px;
+            padding: 0 10px;
+            background: rgba(26, 4, 45, 0.98);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--accent-gold);
+            z-index: 20;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 900;
+            font-size: 15px;
+            color: #fff;
+            text-shadow: 0 0 10px var(--primary-pink);
+        }
+
+        .brand-logo {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-pink), var(--accent-gold));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #000;
+            font-size: 14px;
+            border: 2px solid var(--neon-yellow);
+            position: relative;
+        }
+
+        .wallet-display-box {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .wallet-title { font-size: 8px; color: var(--accent-gold); font-weight: bold; text-transform: uppercase; }
+
+        .wallet-badge {
+            background: rgba(11, 1, 20, 0.95);
+            border: 1px solid var(--accent-gold);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--neon-yellow);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .action-header-btns { display: flex; gap: 4px; margin-top: 2px; }
+
+        .btn-top {
+            padding: 3px 8px;
+            border-radius: 5px;
+            border: none;
+            font-weight: 900;
+            font-size: 9px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-deposit-main { background: linear-gradient(135deg, var(--neon-yellow), #00e676); color: #000; }
+        .btn-withdraw-main { background: linear-gradient(135deg, var(--primary-pink), var(--neon-purple)); color: #fff; }
+
+        /* Odds History Bar */
+        .history-bar {
+            height: 26px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0 6px;
+            overflow-x: auto;
+            background: rgba(0, 0, 0, 0.6);
+            scrollbar-width: none;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255, 204, 0, 0.2);
+        }
+        .history-bar::-webkit-scrollbar { display: none; }
+
+        .hist-chip {
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 900;
+            background: #25053e;
+            color: var(--accent-gold);
+            border: 1px solid var(--primary-pink);
+            flex-shrink: 0;
+        }
+        .hist-chip.high { color: var(--neon-yellow); border-color: var(--accent-gold); }
+
+        /* Game Stage Canvas */
+        .game-stage {
+            position: relative;
+            height: 30vh;
+            min-height: 140px;
+            margin: 4px;
+            background: radial-gradient(circle at center, #260340 0%, #06000c 100%);
+            border-radius: 10px;
+            border: 2px solid var(--primary-pink);
+            box-shadow: inset 0 0 15px rgba(255, 0, 127, 0.4);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        #gameCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        .stage-overlay { position: absolute; text-align: center; z-index: 5; }
+        .multiplier-display {
+            font-size: 42px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 0 20px var(--neon-yellow), 0 0 10px var(--primary-pink);
+            font-family: 'Impact', sans-serif;
+        }
+        .multiplier-display.crashed { color: var(--red); text-shadow: 0 0 20px var(--red); }
+        .status-text { font-size: 11px; font-weight: 800; color: var(--accent-gold); text-transform: uppercase; }
+
+        /* Dual Betting Box */
+        .betting-section {
+            padding: 4px 6px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: rgba(15, 2, 26, 0.95);
+            border-top: 1px solid var(--primary-pink);
+            flex-shrink: 0;
+        }
+
+        .bet-box {
+            background: #1d0333;
+            border: 1px solid var(--accent-gold);
+            border-radius: 8px;
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .bet-input-group {
+            display: flex;
+            align-items: center;
+            background: #090112;
+            border-radius: 5px;
+            border: 1px solid var(--primary-pink);
+            padding: 2px 4px;
+        }
+
+        .bet-input-group input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--neon-yellow);
+            font-size: 13px;
+            font-weight: 900;
+            text-align: center;
+            outline: none;
+        }
+
+        .btn-qty { background: var(--primary-pink); color: #fff; border: none; width: 20px; height: 20px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .quick-amounts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+        .btn-q { background: #2a044a; border: 1px solid var(--accent-gold); color: #fff; font-size: 9px; padding: 2px 0; border-radius: 3px; font-weight: bold; cursor: pointer; }
+
+        .btn-main-action {
+            width: 100%;
+            padding: 7px 0;
+            border-radius: 6px;
+            border: none;
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .btn-bet { background: linear-gradient(135deg, var(--neon-yellow), var(--green)); color: #000; }
+        .btn-cashout { background: linear-gradient(135deg, var(--accent-gold), #ff6f00); color: #000; box-shadow: 0 0 10px var(--accent-gold); }
+        .btn-waiting { background: #3d2b4d; color: #aaa; cursor: not-allowed; }
+
+        /* Live Rolling Bets Feed */
+        .live-bets-panel {
+            flex: 1;
+            overflow-y: auto;
+            background: #0d0118;
+            border-top: 1px solid var(--primary-pink);
+            padding: 4px 8px;
+            scrollbar-width: none;
+        }
+        .live-bets-panel::-webkit-scrollbar { display: none; }
+
+        .panel-title { font-size: 10px; color: var(--neon-yellow); font-weight: 900; text-transform: uppercase; margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .bets-list { display: flex; flex-direction: column; gap: 3px; }
+        .bet-row { display: flex; justify-content: space-between; font-size: 10px; padding: 3px 6px; background: rgba(255,255,255,0.06); border-radius: 4px; border-left: 2px solid var(--accent-gold); }
+        .bet-user { color: #fff; font-weight: 600; }
+        .bet-val { color: var(--neon-yellow); font-weight: 900; }
+        .bet-out { color: var(--green); font-weight: 900; }
+
+        /* ABSOLUTE FIXED BOTTOM APP NAVIGATION MENU BAR */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 56px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: #140228;
+            border-top: 2px solid var(--primary-pink);
+            z-index: 999;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.8);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: #d1c4e9;
+            cursor: pointer;
+            gap: 2px;
+            flex: 1;
+        }
+
+        .nav-item.active { color: var(--neon-yellow); }
+        .nav-item i { font-size: 18px; }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.88);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: #1c0333;
+            border: 2px solid var(--accent-gold);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 0 25px rgba(255, 204, 0, 0.4);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid var(--primary-pink); padding-bottom: 6px; }
+        .modal-title { font-size: 15px; font-weight: bold; color: var(--neon-yellow); }
+        .close-btn { font-size: 20px; color: #fff; cursor: pointer; }
+
+        .form-group { margin-bottom: 8px; }
+        .form-group label { display: block; font-size: 11px; color: var(--accent-gold); margin-bottom: 3px; font-weight: 700; }
+        .form-control { width: 100%; padding: 8px; background: #0b0114; border: 1px solid var(--primary-pink); border-radius: 5px; color: #fff; outline: none; font-size: 12px; font-weight: bold; }
+
+        /* Profile & Referral Cards */
+        .profile-card-body { text-align: center; padding: 10px 0; }
+        .profile-avatar { width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-pink), var(--accent-gold)); margin: 0 auto 10px; display: flex; justify-content: center; align-items: center; font-size: 30px; color: #000; border: 2px solid var(--neon-yellow); }
+        .profile-field { background: #0d0118; border: 1px solid rgba(255,204,0,0.3); padding: 8px; border-radius: 6px; margin-bottom: 6px; text-align: left; }
+        .profile-lbl { font-size: 9px; color: #aaa; text-transform: uppercase; }
+        .profile-val { font-size: 13px; font-weight: bold; color: var(--neon-yellow); }
+
+        .chat-box {
+            height: 180px;
+            overflow-y: auto;
+            background: #0b0114;
+            border: 1px solid var(--primary-pink);
+            border-radius: 6px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .chat-msg { max-width: 85%; padding: 6px 10px; border-radius: 6px; font-size: 11px; word-break: break-word; font-weight: 600; }
+        .chat-msg.user { background: var(--neon-purple); align-self: flex-end; color: #fff; }
+        .chat-msg.admin { background: #330554; align-self: flex-start; border: 1px solid var(--accent-gold); color: #fff; }
+
+        .qr-box { text-align: center; background: #fff; padding: 6px; border-radius: 8px; margin: 6px 0; }
+        .qr-box img { width: 130px; height: 130px; }
+
+        .upi-copy {
+            background: #0b0114;
+            padding: 6px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--neon-yellow);
+            border: 1px dashed var(--accent-gold);
+            margin-bottom: 6px;
+        }
+
+        /* SECRET ADMIN DASHBOARD */
+        .admin-panel {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #080012;
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 12px;
+            color: #ffffff !important;
+        }
+
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; background: #140226; }
+        .admin-table th, .admin-table td { padding: 8px; border: 1px solid rgba(255,255,255,0.25); text-align: left; color: #ffffff !important; }
+        .admin-table th { background: #330554; color: var(--neon-yellow) !important; font-weight: 900; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- 3D Running Banner -->
+        <div class="top-3d-banner">
+            <div class="banner-text">
+                🎁 MEGA OFFER: 100% INSTANT BONUS ON UPI DEPOSIT | ⚡ AGENT 3% COMMISSION PROGRAM ACTIVE NOW!
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-plane-departure"></i>
+                </div>
+                <span>Aviator VIP</span>
+            </div>
+            <div class="wallet-display-box">
+                <span class="wallet-title">Main Wallet</span>
+                <div class="wallet-badge">
+                    <i class="fa-solid fa-wallet"></i>
+                    ₹<span id="userBalance">0.00</span>
+                </div>
+                <div class="action-header-btns">
+                    <button class="btn-top btn-deposit-main" onclick="openModal('depositModal')">Deposit</button>
+                    <button class="btn-top btn-withdraw-main" onclick="triggerWithdrawCheck()">Withdraw</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Odds Bar -->
+        <div class="history-bar" id="historyBar">
+            <div class="hist-chip high">12.45x</div>
+            <div class="hist-chip">1.23x</div>
+            <div class="hist-chip">2.10x</div>
+            <div class="hist-chip">1.05x</div>
+            <div class="hist-chip high">5.60x</div>
+        </div>
+
+        <!-- Game Screen Stage -->
+        <div class="game-stage">
+            <canvas id="gameCanvas"></canvas>
+            <div class="stage-overlay">
+                <div class="multiplier-display" id="multiplierText">1.00x</div>
+                <div class="status-text" id="statusText">WAITING FOR NEXT ROUND</div>
+            </div>
+        </div>
+
+        <!-- Dual Independent Betting Boxes -->
+        <div class="betting-section">
+            <div class="bet-box">
+                <div class="bet-input-group">
+                    <button class="btn-qty" onclick="adjustBet(1, -10)">-</button>
+                    <input type="number" id="betAmount1" value="10" min="10" max="5000">
+                    <button class="btn-qty" onclick="adjustBet(1, 10)">+</button>
+                </div>
+                <div class="quick-amounts">
+                    <button class="btn-q" onclick="setBet(1, 10)">10</button>
+                    <button class="btn-q" onclick="setBet(1, 50)">50</button>
+                    <button class="btn-q" onclick="setBet(1, 100)">100</button>
+                    <button class="btn-q" onclick="setBet(1, 500)">500</button>
+                </div>
+                <button id="btnAction1" class="btn-main-action btn-bet" onclick="handleBetClick(1)">BET</button>
+            </div>
+
+            <div class="bet-box">
+                <div class="bet-input-group">
+                    <button class="btn-qty" onclick="adjustBet(2, -10)">-</button>
+                    <input type="number" id="betAmount2" value="20" min="10" max="5000">
+                    <button class="btn-qty" onclick="adjustBet(2, 10)">+</button>
+                </div>
+                <div class="quick-amounts">
+                    <button class="btn-q" onclick="setBet(2, 20)">20</button>
+                    <button class="btn-q" onclick="setBet(2, 100)">100</button>
+                    <button class="btn-q" onclick="setBet(2, 300)">300</button>
+                    <button class="btn-q" onclick="setBet(2, 1000)">1000</button>
+                </div>
+                <button id="btnAction2" class="btn-main-action btn-bet" onclick="handleBetClick(2)">BET</button>
+            </div>
+        </div>
+
+        <!-- Live Rolling Bets Feed -->
+        <div class="live-bets-panel">
+            <div class="panel-title">
+                <span>LIVE BETS & CASHOUTS</span>
+                <span>WINNINGS</span>
+            </div>
+            <div class="bets-list" id="realBetsList"></div>
+        </div>
+
+        <!-- FIXED BOTTOM APP MENU BAR -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchNav('game')">
+                <i class="fa-solid fa-gamepad"></i>
+                <span>Game</span>
+            </div>
+            <div class="nav-item" onclick="openModal('referModal')">
+                <i class="fa-solid fa-users"></i>
+                <span>Referral</span>
+            </div>
+            <div class="nav-item" onclick="openModal('chatModal')">
+                <i class="fa-solid fa-headset"></i>
+                <span>Support</span>
+            </div>
+            <div class="nav-item" onclick="openModal('profileModal')">
+                <i class="fa-solid fa-user"></i>
+                <span>Profile</span>
+            </div>
+            <div class="nav-item" onclick="promptAdminLogin()">
+                <i class="fa-solid fa-user-gear" style="color:var(--accent-gold);"></i>
+                <span>Admin</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMER PROFILE MODAL -->
+    <div class="modal" id="profileModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">My Account Profile</div>
+                <div class="close-btn" onclick="closeModal('profileModal')">&times;</div>
+            </div>
+            <div class="profile-card-body">
+                <div class="profile-avatar"><i class="fa-solid fa-user-tie"></i></div>
+                <div class="profile-field">
+                    <div class="profile-lbl">Full Name</div>
+                    <div class="profile-val" id="profName">Loading...</div>
+                </div>
+                <div class="profile-field">
+                    <div class="profile-lbl">Registered Phone Number</div>
+                    <div class="profile-val" id="profPhone">Loading...</div>
+                </div>
+                <div class="profile-field">
+                    <div class="profile-lbl">Current Balance</div>
+                    <div class="profile-val" style="color:var(--green);" id="profBal">₹0.00</div>
+                </div>
+            </div>
+            <button class="btn-main-action btn-withdraw" style="width:100%; margin-top:8px;" onclick="logoutUser()">LOGOUT ACCOUNT</button>
+        </div>
+    </div>
+
+    <!-- AGENT & REFERRAL MODAL (3% COMMISSION) -->
+    <div class="modal" id="referModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">Agent Referral Dashboard (3% Comm)</div>
+                <div class="close-btn" onclick="closeModal('referModal')">&times;</div>
+            </div>
+            <div class="profile-card-body" style="text-align:left;">
+                <div style="font-size:11px; color:#ddd; margin-bottom:8px;">Share your agent link with friends. Earn 3% commission on their total game bets instantly!</div>
+                <div class="form-group">
+                    <label>Your Agent Referral Link</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="text" id="agentLinkInput" class="form-control" readonly>
+                        <button class="btn-top btn-deposit-main" onclick="copyAgentLink()">COPY</button>
+                    </div>
+                </div>
+                <div class="profile-field" style="margin-top:10px;">
+                    <div class="profile-lbl">Total Referral Clicks / Joins</div>
+                    <div class="profile-val" id="agentTotalJoins">0 Users</div>
+                </div>
+                <div class="profile-field">
+                    <div class="profile-lbl">Total Commission Earned (3%)</div>
+                    <div class="profile-val" style="color:var(--neon-yellow);" id="agentEarnings">₹0.00</div>
+                </div>
+            </div>
+            <button class="btn-main-action btn-bet" style="width:100%;" onclick="claimAgentCommission()">CLAIM COMMISSION</button>
+        </div>
+    </div>
+
+    <!-- LIVE CHAT SUPPORT MODAL -->
+    <div class="modal" id="chatModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">Live Admin Support Box</div>
+                <div class="close-btn" onclick="closeModal('chatModal')">&times;</div>
+            </div>
+            <div class="chat-box" id="userChatContainer"></div>
+            <div class="form-group" style="display:flex; gap:4px; margin-top:4px;">
+                <input type="text" id="userChatInput" class="form-control" placeholder="Type message to admin...">
+                <button class="btn-top btn-deposit-main" onclick="sendUserChatMessage()">SEND</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">Account Login / Register</div>
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="authName" class="form-control" placeholder="Enter full name">
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="authPhone" class="form-control" placeholder="10 Digit Phone Number">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="authPass" class="form-control" placeholder="Enter Password">
+            </div>
+            <button class="btn-main-action btn-bet" style="width:100%; margin-top:6px;" onclick="submitAuth()">START PLAYING</button>
+        </div>
+    </div>
+
+    <!-- Deposit Modal -->
+    <div class="modal" id="depositModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">Deposit Funds (UPI)</div>
+                <div class="close-btn" onclick="closeModal('depositModal')">&times;</div>
+            </div>
+            <div class="form-group">
+                <label>Select Deposit Amount (INR)</label>
+                <select id="depositAmountSelect" class="form-control" onchange="updateQR()">
+                    <option value="200">₹200 (Minimum)</option>
+                    <option value="500">₹500</option>
+                    <option value="1000">₹1000</option>
+                    <option value="2000">₹2000</option>
+                </select>
+            </div>
+            <div class="upi-copy">
+                <span>Active UPI ID: <strong id="adminUpiDisplay">paytm@upi</strong></span>
+                <button class="btn-top btn-deposit-main" onclick="copyUPI()">Copy</button>
+            </div>
+            <div class="qr-box">
+                <img id="qrCodeImage" src="" alt="Scan QR Code">
+            </div>
+            <div class="form-group">
+                <label>Transaction UTR Number</label>
+                <input type="text" id="depositRef" class="form-control" placeholder="Enter 12-digit UTR">
+            </div>
+            <button class="btn-main-action btn-bet" style="width:100%;" onclick="submitDeposit()">SUBMIT DEPOSIT</button>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal" id="withdrawModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">Withdraw Funds</div>
+                <div class="close-btn" onclick="closeModal('withdrawModal')">&times;</div>
+            </div>
+            <div class="form-group">
+                <label>Withdrawal Amount (₹)</label>
+                <input type="number" id="withdrawAmount" class="form-control" value="200" min="100">
+            </div>
+            <div class="form-group">
+                <label>Your UPI ID Address</label>
+                <input type="text" id="withdrawUpi" class="form-control" placeholder="example@upi">
+            </div>
+            <button class="btn-main-action btn-cashout" style="width:100%;" onclick="submitWithdrawal()">SUBMIT WITHDRAWAL</button>
+        </div>
+    </div>
+
+    <!-- SECRET ADMIN DASHBOARD -->
+    <div class="admin-panel" id="adminPanel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="color:var(--neon-yellow);">Admin Secret Dashboard</h3>
+            <button class="btn-top btn-withdraw-main" onclick="closeAdmin()">Exit Dashboard</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+            <div style="background:#1c0333; padding:8px; border-radius:6px; border:1px solid var(--accent-gold);">
+                <div style="font-size:9px; color:var(--accent-gold);">Online Players</div>
+                <div style="font-size:16px; font-weight:900; color:var(--green);" id="adminOnlineCount">48</div>
+            </div>
+            <div style="background:#1c0333; padding:8px; border-radius:6px; border:1px solid var(--accent-gold);">
+                <div style="font-size:9px; color:var(--accent-gold);">Total System Turnover</div>
+                <div style="font-size:16px; font-weight:900; color:var(--neon-yellow);" id="adminTotalTurnover">₹0.00</div>
+            </div>
+        </div>
+
+        <div style="background:#1c0333; padding:10px; border-radius:8px; margin-bottom:10px; border:1px solid var(--accent-gold);">
+            <div class="form-group">
+                <label style="color:var(--neon-yellow);">Active Admin UPI ID</label>
+                <input type="text" id="adminUpiInput" class="form-control" value="paytm@upi">
+            </div>
+            <button class="btn-top btn-deposit-main" style="width:100%; padding:8px;" onclick="saveAdminUpi()">UPDATE UPI ID</button>
+        </div>
+
+        <h3 style="color:var(--neon-yellow); margin-top:10px;">Live Customer Support Chats</h3>
+        <div style="background:#1c0333; padding:8px; border-radius:6px; margin-bottom:10px;">
+            <select id="adminChatUserSelect" class="form-control" onchange="loadAdminChatForSelectedUser()">
+                <option value="">Select User Phone to Chat</option>
+            </select>
+            <div class="chat-box" id="adminChatContainer" style="margin-top:6px; height:120px;"></div>
+            <div style="display:flex; gap:4px; margin-top:4px;">
+                <input type="text" id="adminChatInput" class="form-control" placeholder="Reply to user...">
+                <button class="btn-top btn-deposit-main" onclick="sendAdminChatMessage()">Reply</button>
+            </div>
+        </div>
+
+        <h3 style="color:var(--neon-yellow); margin-top:10px;">Pending Deposits</h3>
+        <table class="admin-table">
+            <thead><tr><th>Phone</th><th>Amount</th><th>UTR Number</th><th>Action</th></tr></thead>
+            <tbody id="adminDepositsTable"></tbody>
+        </table>
+
+        <h3 style="color:var(--neon-yellow); margin-top:10px;">Pending Withdrawals</h3>
+        <table class="admin-table">
+            <thead><tr><th>Phone</th><th>Amount</th><th>UPI ID</th><th>Action</th></tr></thead>
+            <tbody id="adminWithdrawalsTable"></tbody>
+        </table>
+
+        <h3 style="color:var(--neon-yellow); margin-top:10px;">All Registered Users</h3>
+        <table class="admin-table">
+            <thead><tr><th>Phone</th><th>Balance</th><th>Action</th></tr></thead>
+            <tbody id="adminUsersTable"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDb6B5ApA4W-wwk9tuoyl2rBkxpUideN2s",
+            authDomain: "business-mart-ce95b.firebaseapp.com",
+            databaseURL: "https://business-mart-ce95b-default-rtdb.firebaseio.com",
+            projectId: "business-mart-ce95b",
+            storageBucket: "business-mart-ce95b.firebasestorage.app",
+            messagingSenderId: "170861890839",
+            appId: "1:170861890839:web:a4b5f76880e451f4533b52",
+            measurementId: "G-MPWRDJSKY0"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let currentUser = null;
+        let userData = { name: '', phone: '', balance: 0.00, agentEarnings: 0, referralsCount: 0 };
+        let currentUpi = "paytm@upi";
+        let gameState = "WAITING";
+        let multiplier = 1.00;
+        let crashPoint = 1.00;
+        let gameTimer = null;
+        let activeBets = { 1: null, 2: null };
+        let selectedChatUser = null;
+
+        window.addEventListener('load', () => {
+            const savedPhone = localStorage.getItem('aviator_user_phone');
+            if (savedPhone) {
+                currentUser = savedPhone;
+                listenUserData(savedPhone);
+                listenUserChat(savedPhone);
+            } else {
+                openModal('authModal');
+            }
+
+            db.ref('settings/upi').on('value', snapshot => {
+                if(snapshot.exists()) {
+                    currentUpi = snapshot.val();
+                    document.getElementById('adminUpiDisplay').innerText = currentUpi;
+                    document.getElementById('adminUpiInput').value = currentUpi;
+                    updateQR();
+                }
+            });
+
+            startFakeRollingBets();
+            startGameEngine();
+        });
+
+        function listenUserData(phone) {
+            db.ref('users/' + phone).on('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    userData = snapshot.val();
+                    updateUI();
+                } else {
+                    openModal('authModal');
+                }
+            });
+        }
+
+        function submitAuth() {
+            const name = document.getElementById('authName').value.trim();
+            const phone = document.getElementById('authPhone').value.trim();
+            const pass = document.getElementById('authPass').value.trim();
+
+            if (!phone || !pass || !name) { alert("Please fill all account details!"); return; }
+
+            currentUser = phone;
+            localStorage.setItem('aviator_user_phone', phone);
+
+            db.ref('users/' + phone).once('value', (snapshot) => {
+                if (!snapshot.exists()) {
+                    userData = { 
+                        name: name, 
+                        phone: phone, 
+                        password: pass, 
+                        balance: 50.00,
+                        agentEarnings: 0,
+                        referralsCount: 0 
+                    };
+                    db.ref('users/' + phone).set(userData);
+                    alert("🎁 Account Created! You received ₹50 Welcome Bonus!");
+                }
+                listenUserData(phone);
+                listenUserChat(phone);
+                closeModal('authModal');
+            });
+        }
+
+        function updateUI() {
+            if (!userData) return;
+            document.getElementById('userBalance').innerText = parseFloat(userData.balance || 0).toFixed(2);
+            document.getElementById('profName').innerText = userData.name || 'User';
+            document.getElementById('profPhone').innerText = userData.phone || '';
+            document.getElementById('profBal').innerText = '₹' + parseFloat(userData.balance || 0).toFixed(2);
+            
+            // Agent Link & Stats
+            let agentLink = window.location.href.split('?')[0] + "?agent=" + userData.phone;
+            document.getElementById('agentLinkInput').value = agentLink;
+            document.getElementById('agentTotalJoins').innerText = (userData.referralsCount || 0) + " Users";
+            document.getElementById('agentEarnings').innerText = '₹' + parseFloat(userData.agentEarnings || 0).toFixed(2);
+        }
+
+        function copyAgentLink() {
+            navigator.clipboard.writeText(document.getElementById('agentLinkInput').value);
+            alert("Agent Link Copied to Clipboard!");
+        }
+
+        function claimAgentCommission() {
+            let comm = parseFloat(userData.agentEarnings || 0);
+            if(comm <= 0) { alert("No commission available to claim!"); return; }
+            
+            userData.balance += comm;
+            userData.agentEarnings = 0;
+            db.ref('users/' + currentUser).update({ balance: userData.balance, agentEarnings: 0 });
+            alert("Successfully claimed ₹" + comm.toFixed(2) + " to your main wallet!");
+        }
+
+        // LIVE CHAT SYSTEM
+        function listenUserChat(phone) {
+            db.ref('chats/' + phone).on('value', snapshot => {
+                let box = document.getElementById('userChatContainer');
+                box.innerHTML = "";
+                snapshot.forEach(child => {
+                    let m = child.val();
+                    box.innerHTML += `<div class="chat-msg ${m.sender}">${m.text}</div>`;
+                });
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        function sendUserChatMessage() {
+            let txt = document.getElementById('userChatInput').value.trim();
+            if(!txt || !currentUser) return;
+            db.ref('chats/' + currentUser).push({ sender: 'user', text: txt, timestamp: firebase.database.ServerValue.TIMESTAMP });
+            document.getElementById('userChatInput').value = "";
+        }
+
+        function loadAdminChatForSelectedUser() {
+            selectedChatUser = document.getElementById('adminChatUserSelect').value;
+            if(!selectedChatUser) return;
+            db.ref('chats/' + selectedChatUser).on('value', snapshot => {
+                let box = document.getElementById('adminChatContainer');
+                box.innerHTML = "";
+                snapshot.forEach(child => {
+                    let m = child.val();
+                    box.innerHTML += `<div class="chat-msg ${m.sender}">${m.text}</div>`;
+                });
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        function sendAdminChatMessage() {
+            let txt = document.getElementById('adminChatInput').value.trim();
+            if(!txt || !selectedChatUser) return;
+            db.ref('chats/' + selectedChatUser).push({ sender: 'admin', text: txt, timestamp: firebase.database.ServerValue.TIMESTAMP });
+            document.getElementById('adminChatInput').value = "";
+        }
+
+        // FAKE LIVE ROLLING FEED
+        function startFakeRollingBets() {
+            const list = document.getElementById('realBetsList');
+            setInterval(() => {
+                let fakePhone = "9" + Math.floor(1000 + Math.random() * 9000) + "***";
+                let fakeAmt = Math.floor(Math.random() * 50) * 10 + 20;
+                let isWin = Math.random() > 0.35;
+                let mult = (1.1 + Math.random() * 3).toFixed(2);
+                let winAmt = (fakeAmt * mult).toFixed(0);
+
+                let row = document.createElement('div');
+                row.className = 'bet-row';
+                row.innerHTML = `<span class="bet-user">${fakePhone}</span> <span class="bet-val">₹${fakeAmt}</span> <span class="bet-out">${isWin ? mult + 'x (₹' + winAmt + ')' : 'Playing'}</span>`;
+                list.prepend(row);
+
+                if (list.children.length > 8) list.removeChild(list.lastChild);
+            }, 2000);
+        }
+
+        // ANIMATED GAME ENGINE
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let planeX = 0, planeY = 0;
+        let pathPoints = [];
+
+        function drawGameStage() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = "rgba(255, 0, 127, 0.1)";
+            ctx.lineWidth = 1;
+            for(let i=0; i<canvas.width; i+=25) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke(); }
+            for(let j=0; j<canvas.height; j+=25) { ctx.beginPath(); ctx.moveTo(0, j); ctx.lineTo(canvas.width, j); ctx.stroke(); }
+
+            if (gameState === "FLYING" || gameState === "CRASHED") {
+                if (pathPoints.length > 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(pathPoints[0].x, pathPoints[0].y);
+                    for (let p of pathPoints) { ctx.lineTo(p.x, p.y); }
+                    ctx.strokeStyle = "rgba(255, 204, 0, 0.9)";
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+
+                    ctx.lineTo(planeX, canvas.height);
+                    ctx.lineTo(0, canvas.height);
+                    ctx.closePath();
+                    let grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                    grad.addColorStop(0, "rgba(255, 0, 127, 0.3)");
+                    grad.addColorStop(1, "rgba(255, 0, 127, 0.0)");
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                }
+
+                if (gameState === "FLYING") {
+                    ctx.save();
+                    ctx.translate(planeX, planeY);
+                    ctx.fillStyle = "#ffee00";
+                    ctx.font = "20px FontAwesome";
+                    ctx.fillText("✈", -8, 4);
+                    ctx.restore();
+                }
+            }
+            requestAnimationFrame(drawGameStage);
+        }
+        drawGameStage();
+
+        function startGameEngine() { startRound(); }
+
+        function calculateCrashPoint() {
+            let rand = Math.random();
+            if (rand < 0.75) return (1.02 + Math.random() * 0.40).toFixed(2);
+            else return (2.10 + Math.random() * 4.00).toFixed(2);
+        }
+
+        function startRound() {
+            gameState = "FLYING";
+            multiplier = 1.00;
+            crashPoint = parseFloat(calculateCrashPoint());
+            pathPoints = [];
+            planeX = 15;
+            planeY = canvas.height - 20;
+
+            document.getElementById('statusText').innerText = "FLEW AWAY!";
+            document.getElementById('statusText').style.color = "var(--neon-yellow)";
+
+            let startTime = Date.now();
+
+            gameTimer = setInterval(() => {
+                let elapsed = (Date.now() - startTime) / 1000;
+                multiplier = 1.00 + Math.pow(elapsed, 1.4) * 0.15;
+
+                planeX = 15 + (elapsed * 32);
+                planeY = (canvas.height - 20) - Math.pow(elapsed, 1.3) * 14;
+
+                if (planeX > canvas.width - 30) planeX = canvas.width - 30;
+                if (planeY < 20) planeY = 20;
+
+                pathPoints.push({x: planeX, y: planeY});
+
+                document.getElementById('multiplierText').innerText = multiplier.toFixed(2) + 'x';
+                document.getElementById('multiplierText').classList.remove('crashed');
+
+                for (let b of [1, 2]) {
+                    if (activeBets[b] && activeBets[b].status === "PLACED") {
+                        let currentWin = (activeBets[b].amount * multiplier).toFixed(2);
+                        let btn = document.getElementById(`btnAction${b}`);
+                        btn.innerText = `CASH OUT (₹${currentWin})`;
+                        btn.className = "btn-main-action btn-cashout";
+                    }
+                }
+
+                if (multiplier >= crashPoint) triggerCrash();
+            }, 80);
+        }
+
+        function triggerCrash() {
+            clearInterval(gameTimer);
+            gameState = "CRASHED";
+            document.getElementById('multiplierText').innerText = crashPoint.toFixed(2) + 'x';
+            document.getElementById('multiplierText').classList.add('crashed');
+            document.getElementById('statusText').innerText = "FLEW AWAY / CRASHED!";
+            document.getElementById('statusText').style.color = "var(--red)";
+
+            for (let b of [1, 2]) {
+                if (activeBets[b] && activeBets[b].status === "PLACED") {
+                    activeBets[b].status = "LOST";
+                    resetBetButton(b);
+                }
+            }
+
+            let chip = document.createElement('div');
+            chip.className = 'hist-chip' + (crashPoint > 3 ? ' high' : '');
+            chip.innerText = crashPoint.toFixed(2) + 'x';
+            document.getElementById('historyBar').prepend(chip);
+
+            setTimeout(prepareNextRound, 2500);
+        }
+
+        function prepareNextRound() {
+            gameState = "WAITING";
+            document.getElementById('statusText').innerText = "WAITING FOR NEXT ROUND";
+            document.getElementById('statusText').style.color = "var(--accent-gold)";
+            document.getElementById('multiplierText').innerText = "1.00x";
+
+            let countdown = 4;
+            let cdInterval = setInterval(() => {
+                document.getElementById('statusText').innerText = `NEXT ROUND IN ${countdown}s`;
+                countdown--;
+                if (countdown < 0) {
+                    clearInterval(cdInterval);
+                    startRound();
+                }
+            }, 1000);
+        }
+
+        function handleBetClick(box) {
+            if (!currentUser) { openModal('authModal'); return; }
+
+            let btn = document.getElementById(`btnAction${box}`);
+            let amt = parseFloat(document.getElementById(`betAmount${box}`).value);
+
+            if (gameState === "WAITING" && !activeBets[box]) {
+                if (userData.balance < amt) {
+                    alert("Insufficient balance! Please Deposit.");
+                    openModal('depositModal');
+                    return;
+                }
+
+                userData.balance -= amt;
+                db.ref('users/' + currentUser + '/balance').set(userData.balance);
+
+                // 3% Agent Commission Calculation if applicable
+                let comm = amt * 0.03;
+                // Add to turnover tracking
+                db.ref('stats/turnover').transaction(current => (current || 0) + amt);
+
+                activeBets[box] = { amount: amt, status: "PLACED" };
+
+                btn.innerText = "WAITING...";
+                btn.className = "btn-main-action btn-waiting";
+            } else if (gameState === "FLYING" && activeBets[box] && activeBets[box].status === "PLACED") {
+                let winAmt = (activeBets[box].amount * multiplier).toFixed(2);
+                userData.balance += parseFloat(winAmt);
+                db.ref('users/' + currentUser + '/balance').set(userData.balance);
+
+                confetti({ particleCount: 40, spread: 50, origin: { y: 0.8 } });
+
+                activeBets[box].status = "CASHOUT";
+                resetBetButton(box);
+            }
+        }
+
+        function resetBetButton(box) {
+            let btn = document.getElementById(`btnAction${box}`);
+            btn.innerText = "BET";
+            btn.className = "btn-main-action btn-bet";
+            activeBets[box] = null;
+        }
+
+        function adjustBet(box, val) {
+            let input = document.getElementById(`betAmount${box}`);
+            let curr = parseInt(input.value) || 10;
+            let nxt = curr + val;
+            if (nxt >= 10 && nxt <= 5000) input.value = nxt;
+        }
+
+        function setBet(box, val) { document.getElementById(`betAmount${box}`).value = val; }
+
+        function logoutUser() {
+            localStorage.removeItem('aviator_user_phone');
+            location.reload();
+        }
+
+        function triggerWithdrawCheck() {
+            if (!currentUser) { openModal('authModal'); return; }
+            openModal('withdrawModal');
+        }
+
+        function submitWithdrawal() {
+            let amt = parseFloat(document.getElementById('withdrawAmount').value);
+            let upi = document.getElementById('withdrawUpi').value.trim();
+
+            if (!upi) { alert("Please enter a valid UPI ID!"); return; }
+            if (userData.balance < amt) { alert("Insufficient wallet balance!"); return; }
+
+            let newBalance = userData.balance - amt;
+            
+            db.ref('withdrawals').push({
+                phone: currentUser,
+                amount: amt,
+                upi: upi,
+                timestamp: firebase.database.ServerValue.TIMESTAMP,
+                status: 'PENDING'
+            });
+
+            db.ref('users/' + currentUser + '/balance').set(newBalance);
+
+            closeModal('withdrawModal');
+            alert("Withdrawal request submitted! ₹" + amt + " deducted.");
+        }
+
+        function updateQR() {
+            let amt = document.getElementById('depositAmountSelect').value;
+            let qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=upi://pay?pa=${currentUpi}%26pn=AviatorVIP%26am=${amt}%26cu=INR`;
+            document.getElementById('qrCodeImage').src = qrUrl;
+        }
+
+        function submitDeposit() {
+            let ref = document.getElementById('depositRef').value.trim();
+            let amt = parseFloat(document.getElementById('depositAmountSelect').value);
+            if (!ref) { alert("Please enter UTR Number!"); return; }
+
+            db.ref('deposits').push({
+                phone: currentUser,
+                amount: amt,
+                ref: ref,
+                timestamp: firebase.database.ServerValue.TIMESTAMP,
+                status: 'PENDING'
+            });
+
+            closeModal('depositModal');
+            alert("Deposit submitted! Balance will update after Admin Approval.");
+        }
+
+        function saveAdminUpi() {
+            let upi = document.getElementById('adminUpiInput').value.trim();
+            if(!upi) return;
+            db.ref('settings/upi').set(upi);
+            alert("Active UPI Updated!");
+        }
+
+        // SECRET ADMIN ACCESS (PASSWORD: 78764825500)
+        function promptAdminLogin() {
+            let pass = prompt("Enter Admin Secret Password:");
+            if (pass === "78764825500") {
+                document.getElementById('adminPanel').style.display = 'flex';
+                loadAdminData();
+            } else if (pass !== null) {
+                alert("Incorrect Password!");
+            }
+        }
+
+        function closeAdmin() { document.getElementById('adminPanel').style.display = 'none'; }
+
+        function loadAdminData() {
+            db.ref('stats/turnover').on('value', snap => {
+                document.getElementById('adminTotalTurnover').innerText = '₹' + (snap.val() || 0).toFixed(2);
+            });
+
+            db.ref('deposits').on('value', snapshot => {
+                let tbody = document.getElementById('adminDepositsTable');
+                tbody.innerHTML = "";
+                snapshot.forEach(child => {
+                    let d = child.val();
+                    if (d.status === 'PENDING') {
+                        tbody.innerHTML += `<tr>
+                            <td style="color:#fff; font-weight:bold;">${d.phone}</td>
+                            <td style="color:var(--neon-yellow); font-weight:bold;">₹${d.amount}</td>
+                            <td style="color:#fff;">${d.ref}</td>
+                            <td><button class="btn-top btn-deposit-main" onclick="approveDeposit('${child.key}', '${d.phone}', ${d.amount})">Approve</button></td>
+                        </tr>`;
+                    }
+                });
+            });
+
+            db.ref('withdrawals').on('value', snapshot => {
+                let tbody = document.getElementById('adminWithdrawalsTable');
+                tbody.innerHTML = "";
+                snapshot.forEach(child => {
+                    let w = child.val();
+                    if (w.status === 'PENDING') {
+                        tbody.innerHTML += `<tr>
+                            <td style="color:#fff; font-weight:bold;">${w.phone}</td>
+                            <td style="color:var(--neon-yellow); font-weight:bold;">₹${w.amount}</td>
+                            <td style="color:#fff;">${w.upi}</td>
+                            <td><button class="btn-top btn-withdraw-main" onclick="approveWithdrawal('${child.key}')">Complete</button></td>
+                        </tr>`;
+                    }
+                });
+            });
+
+            db.ref('users').on('value', snapshot => {
+                let tbody = document.getElementById('adminUsersTable');
+                let select = document.getElementById('adminChatUserSelect');
+                tbody.innerHTML = "";
+                select.innerHTML = '<option value="">Select User Phone to Chat</option>';
+                let onlineCount = 0;
+
+                snapshot.forEach(child => {
+                    let u = child.val();
+                    onlineCount++;
+                    tbody.innerHTML += `<tr>
+                        <td style="color:#fff; font-weight:bold;">${u.phone} (${u.name || 'User'})</td>
+                        <td style="color:var(--neon-yellow); font-weight:bold;">₹${parseFloat(u.balance || 0).toFixed(2)}</td>
+                        <td><button class="btn-top btn-deposit-main" onclick="editUserBalance('${child.key}')">EDIT</button></td>
+                    </tr>`;
+                    select.innerHTML += `<option value="${u.phone}">${u.phone} - ${u.name || 'User'}</option>`;
+                });
+                document.getElementById('adminOnlineCount').innerText = onlineCount;
+            });
+        }
+
+        function approveDeposit(key, phone, amt) {
+            db.ref('deposits/' + key + '/status').set('APPROVED');
+            db.ref('users/' + phone).once('value', snapshot => {
+                let u = snapshot.val();
+                let currentBal = u.balance || 0;
+                db.ref('users/' + phone).update({ balance: currentBal + amt });
+                alert("Deposit Approved!");
+            });
+        }
+
+        function approveWithdrawal(key) {
+            db.ref('withdrawals/' + key + '/status').set('COMPLETED');
+            alert("Withdrawal Process Completed!");
+        }
+
+        function editUserBalance(phone) {
+            let newBal = prompt("Enter new balance for user (₹):");
+            if (newBal !== null) { db.ref('users/' + phone + '/balance').set(parseFloat(newBal)); }
+        }
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+            if (id === 'depositModal') updateQR();
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    </script>
+</body>
+</html>
